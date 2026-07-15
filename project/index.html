@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Quiz Buzz | UPSC Previous Year Challenge</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+}
+body {
+  background: linear-gradient(145deg, #0b2b2f 0%, #0a1c22 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.app {
+  max-width: 850px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 2rem;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(244, 162, 97, 0.2);
+  overflow: hidden;
+  transition: all 0.2s;
+}
+.brand {
+  background: #1a3e47;
+  padding: 1.2rem 1.8rem;
+  text-align: center;
+  color: white;
+}
+.brand h1 {
+  font-size: 2rem;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+.brand p {
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+.tabs {
+  display: flex;
+  background: #eef3f7;
+  border-bottom: 2px solid #cbdbe2;
+}
+.tab-btn {
+  flex: 1;
+  padding: 0.9rem;
+  font-weight: bold;
+  font-size: 1rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #1a4e5a;
+  transition: 0.2s;
+}
+.tab-btn.active {
+  background: white;
+  border-bottom: 3px solid #e76f51;
+  color: #bc3900;
+}
+.panel {
+  display: none;
+  padding: 2rem 1.8rem;
+  background: white;
+  animation: fadeSlide 0.25s ease;
+}
+.panel.active-panel {
+  display: block;
+}
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.input-group { margin-bottom: 1.3rem; }
+label {
+  font-weight: 600;
+  display: block;
+  margin-bottom: 0.4rem;
+  color: #1a3e47;
+}
+input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 2rem;
+  font-size: 0.95rem;
+  transition: 0.2s;
+}
+input:focus {
+  outline: none;
+  border-color: #e76f51;
+  box-shadow: 0 0 0 3px rgba(231, 111, 81, 0.2);
+}
+.error-msg {
+  color: #d62828;
+  font-size: 0.7rem;
+  margin-top: 0.3rem;
+  display: block;
+}
+.btn {
+  background: #e76f51;
+  color: white;
+  border: none;
+  padding: 0.8rem 1.2rem;
+  border-radius: 2rem;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  width: 100%;
+  transition: 0.2s;
+  margin-top: 0.5rem;
+}
+.btn-secondary { background: #2f6b6b; margin-top: 0.5rem; }
+.btn-secondary:hover { background: #1e5555; }
+.btn:hover { background: #d65c3e; transform: scale(0.98); }
+.forgot-link {
+  background: none;
+  border: none;
+  color: #bc3900;
+  cursor: pointer;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  margin-top: 0.3rem;
+  display: inline-block;
+}
+.info-text { text-align: center; margin-top: 1rem; font-size: 0.8rem; }
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  background: #fdf3ea;
+  padding: 0.7rem 1.2rem;
+  border-radius: 3rem;
+  margin-bottom: 1.5rem;
+  font-weight: bold;
+}
+.timer-box {
+  background: #1a3e47;
+  color: white;
+  padding: 0.2rem 1rem;
+  border-radius: 2rem;
+  font-family: monospace;
+  font-size: 1.2rem;
+}
+.question-meta {
+  font-size: 0.75rem;
+  background: #e9ecef;
+  display: inline-block;
+  padding: 0.2rem 0.8rem;
+  border-radius: 20px;
+  margin-bottom: 0.7rem;
+}
+.question-text {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  line-height: 1.4;
+}
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-bottom: 1.2rem;
+}
+.option {
+  background: #f8f9fa;
+  padding: 0.8rem 1rem;
+  border-radius: 1.8rem;
+  border: 1px solid #dee2e6;
+  cursor: pointer;
+  transition: 0.1s;
+}
+.option.selected {
+  background: #e76f51;
+  color: white;
+  border-color: #e76f51;
+}
+.option.disabled-option { pointer-events: none; opacity: 0.7; }
+.feedback-box {
+  background: #f1f9fe;
+  border-left: 5px solid #e76f51;
+  padding: 0.9rem;
+  margin: 1rem 0;
+  border-radius: 1rem;
+  font-size: 0.9rem;
+}
+.feedback-correct { background: #e6f7e6; border-left-color: #2e7d32; }
+.feedback-wrong { background: #fee9e6; border-left-color: #d32f2f; }
+.hide { display: none; }
+.result-area {
+  text-align: center;
+  background: #eef7f2;
+  border-radius: 1.5rem;
+  padding: 1.3rem;
+}
+@media (max-width: 550px) {
+  .panel { padding: 1.3rem; }
+  .question-text { font-size: 1rem; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="quizApp">
+  <div class="brand">
+    <h1>Quiz Buzz</h1>
+    <p>UPSC Previous Year • Geography • History • Sociology • Current Affairs • Economy</p>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="login">Login</button>
+    <button class="tab-btn" data-tab="register">Register</button>
+  </div>
+
+  <!-- Login Panel -->
+  <div id="loginPanel" class="panel active-panel">
+    <form id="loginForm">
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="aspirant@upsc.com">
+        <span class="error-msg" id="loginEmailError"></span>
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••">
+        <span class="error-msg" id="loginPassError"></span>
+      </div>
+      <button type="submit" class="btn">Start Quiz →</button>
+      <div class="info-text">
+        <button type="button" id="showForgotBtn" class="forgot-link">Forgot password?</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Register Panel -->
+  <div id="registerPanel" class="panel">
+    <form id="registerForm">
+      <div class="input-group">
+        <label>Full Name</label>
+        <input type="text" id="regName" placeholder="e.g., Rahul Sharma">
+        <span class="error-msg" id="regNameError"></span>
+      </div>
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="regEmail" placeholder="example@upsc.com">
+        <span class="error-msg" id="regEmailError"></span>
+      </div>
+      <div class="input-group">
+        <label>New Password (min 6 chars)</label>
+        <input type="password" id="regPassword" placeholder="minimum 6 characters">
+        <span class="error-msg" id="regPassError"></span>
+      </div>
+      <button type="submit" class="btn">Register & Login</button>
+    </form>
+  </div>
+
+  <!-- Forgot/Reset Password Panel -->
+  <div id="forgotPanel" class="panel">
+    <h3 style="margin-bottom: 1rem;">Reset Password</h3>
+    <form id="forgotForm">
+      <div class="input-group">
+        <label>Registered Email</label>
+        <input type="email" id="resetEmail" placeholder="your@email.com">
+        <span class="error-msg" id="resetEmailError"></span>
+      </div>
+      <div class="input-group">
+        <label>New Password (min 6 chars)</label>
+        <input type="password" id="newPassword" placeholder="new password">
+        <span class="error-msg" id="newPassError"></span>
+      </div>
+      <button type="submit" class="btn">Update Password</button>
+      <button type="button" id="backToLoginFromForgot" class="btn-secondary btn">← Back to Login</button>
+    </form>
+  </div>
+
+  <!-- Quiz Panel -->
+  <div id="quizPanel" class="panel">
+    <div class="quiz-header">
+      <span>UPSC Challenge <span id="currentSubjectBadge"></span></span>
+      <span class="timer-box"><span id="timerSeconds">15</span>s</span>
+    </div>
+    <div id="quizContent">
+      <div id="questionMeta" class="question-meta"></div>
+      <div class="question-text" id="questionText">Loading...</div>
+      <div class="options" id="optionsContainer"></div>
+      <div id="feedbackArea" class="feedback-box hide"></div>
+      <button id="nextQuestionBtn" class="btn next-btn">Next →</button>
+    </div>
+    <div id="quizResult" class="result-area hide">
+      <h2>Quiz Completed</h2>
+      <p id="scoreMessage"></p>
+      <button id="restartQuizBtn" class="btn-secondary btn">Take New Quiz (New Questions)</button>
+      <button id="logoutFromQuiz" class="btn-secondary btn" style="margin-top: 8px;">Logout</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ======================= UPSC PREVIOUS YEAR QUESTION BANK =======================
+const MASTER_QUESTIONS = [
+  // GEOGRAPHY
+  { text: "Which one of the following is the correct sequence of occurrence of 'Tropical Cyclones' in the Bay of Bengal during post-monsoon season?", options: ["October-November-December", "November-December-January", "September-October-November", "August-September-October"], correctIndex: 0, explanation: "Post-monsoon cyclones peak in October-November. IMD records show Oct → Nov → Dec sequence.", subject: "Geography", year: "PYQ 2020" },
+  { text: "With reference to 'Laterite soils', which statement is correct? (1) Rich in iron and aluminium. (2) Formed due to intense leaching.", options: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"], correctIndex: 2, explanation: "Laterite soils are rich in iron & aluminium oxides due to intense leaching in high rainfall regions.", subject: "Geography", year: "2019" },
+  { text: "'Western Disturbances' mainly affect which region during winter?", options: ["Western Himalayas", "Eastern Ghats", "Coromandel Coast", "Thar Desert"], correctIndex: 0, explanation: "Western disturbances originate from Mediterranean and bring winter rain/snow to Western Himalayas.", subject: "Geography", year: "2021" },
+  { text: "Which river is known as 'Sorrow of Bihar' due to frequent floods?", options: ["Kosi", "Gandak", "Bagmati", "Mahananda"], correctIndex: 0, explanation: "Kosi river causes devastating floods in Bihar, hence called 'Sorrow of Bihar'.", subject: "Geography", year: "2016" },
+  // HISTORY
+  { text: "Who is known as the 'Father of Indian Unrest'?", options: ["Bal Gangadhar Tilak", "Gopal Krishna Gokhale", "Lala Lajpat Rai", "Bipin Chandra Pal"], correctIndex: 0, explanation: "Bal Gangadhar Tilak was given this title by British colonial rulers for his radical nationalism.", subject: "History", year: "2018" },
+  { text: "The Buddhist text 'Milindapanho' records dialogue between King Menander and monk:", options: ["Nagarjuna", "Asvaghosa", "Nagasena", "Vasubandhu"], correctIndex: 2, explanation: "Milindapanho is a dialogue between Indo-Greek king Menander and Buddhist sage Nagasena.", subject: "History", year: "2020" },
+  { text: "Which Indus Valley Civilization site was a major port city?", options: ["Lothal", "Kalibangan", "Rakhigarhi", "Dholavira"], correctIndex: 0, explanation: "Lothal in Gujarat had a dockyard, indicating advanced maritime trade.", subject: "History", year: "2019" },
+  { text: "The 'Battle of Plassey' was fought in which year?", options: ["1757", "1764", "1775", "1857"], correctIndex: 0, explanation: "Battle of Plassey (1757) marked East India Company's dominance in Bengal after victory over Siraj-ud-Daulah.", subject: "History", year: "2015" },
+  // SOCIOLOGY
+  { text: "The concept of 'Sanskritization' was introduced by which Indian sociologist?", options: ["M.N. Srinivas", "G.S. Ghurye", "A.R. Desai", "Yogendra Singh"], correctIndex: 0, explanation: "M.N. Srinivas coined Sanskritization to describe lower castes adopting upper-caste rituals.", subject: "Sociology", year: "2017" },
+  { text: "'Dominant Caste' concept in Indian sociology was propounded by:", options: ["Louis Dumont", "M.N. Srinivas", "Andre Beteille", "Dipankar Gupta"], correctIndex: 1, explanation: "M.N. Srinivas introduced Dominant Caste – a caste with numerical strength, land control, and political power.", subject: "Sociology", year: "2018" },
+  { text: "Who authored 'Social Background of Indian Nationalism'?", options: ["A.R. Desai", "Ramachandra Guha", "Bipan Chandra", "Sumit Sarkar"], correctIndex: 0, explanation: "A.R. Desai's Marxist analysis of Indian nationalism remains a foundational text.", subject: "Sociology", year: "2019" },
+  // CURRENT AFFAIRS
+  { text: "Which edition of the SCO summit was hosted by India in 2023?", options: ["22nd", "23rd", "21st", "24th"], correctIndex: 0, explanation: "The 22nd Shanghai Cooperation Organisation summit was held virtually under India's presidency in July 2023.", subject: "Current Affairs", year: "CA 2023" },
+  { text: "'Gaganyaan' mission is primarily associated with:", options: ["Human spaceflight", "Mars orbiter", "Solar mission", "Lunar rover"], correctIndex: 0, explanation: "Gaganyaan is ISRO's crewed orbital spacecraft program to send Indian astronauts to space.", subject: "Current Affairs", year: "2022" },
+  { text: "'PM Gati Shakti' Master Plan aims at:", options: ["Infrastructure connectivity", "Digital payments", "EV adoption", "Agri exports"], correctIndex: 0, explanation: "PM Gati Shakti is a digital platform to bring 16 ministries together for integrated infrastructure planning.", subject: "Current Affairs", year: "2021" },
+  // ECONOMY
+  { text: "Main purpose of Monetary Policy Committee (MPC) in India is:", options: ["Control inflation", "Increase FDI", "Regulate stock market", "Manage fiscal deficit"], correctIndex: 0, explanation: "MPC sets repo rate to maintain price stability while keeping growth in mind.", subject: "Economy", year: "2020" },
+  { text: "'Operation Twist' by RBI refers to:", options: ["Simultaneous buy/sell of govt bonds", "Currency swap", "Repo rate cut", "SLR reduction"], correctIndex: 0, explanation: "Operation Twist aims to flatten yield curve by buying long-term bonds & selling short-term.", subject: "Economy", year: "2019" },
+  { text: "FRBM Act target for fiscal deficit (% of GDP) for 2023-24 was:", options: ["5.9%", "4.5%", "3.5%", "6.4%"], correctIndex: 0, explanation: "Union Budget 2023 set fiscal deficit target at 5.9% of GDP for FY24.", subject: "Economy", year: "2023" },
+];
+
+function getRandomQuestions(questionBank, total = 10) {
+  const shuffled = [...questionBank];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled.slice(0, total);
+}
+
+// ---------- User Management (LocalStorage) ----------
+const USERS_KEY = "quizbuzz_users_v3";
+let currentUser = null;
+let currentQuizQuestions = [];
+let currentQIndex = 0;
+let score = 0;
+let timerInterval = null;
+let selectedOptionIndex = null;
+let quizActive = false;
+let answerLocked = false;
+
+function getUsers() {
+  const raw = localStorage.getItem(USERS_KEY);
+  return raw ? JSON.parse(raw) : [];
+}
+function saveUsers(users) {
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+}
+function hashPwd(pwd) {
+  let hash = 0;
+  for (let i = 0; i < pwd.length; i++) {
+    hash = ((hash << 5) - hash) + pwd.charCodeAt(i);
+    hash |= 0;
+  }
+  return hash.toString();
+}
+function validateEmail(email) {
+  return /^[^\s@]+@([^\s@.,]+\.)+[^\s@]{2,}$/.test(email);
+}
+function registerUser(name, email, password) {
+  if (!name.trim()) return "Full name required";
+  if (!validateEmail(email)) return "Invalid email format";
+  if (!password || password.length < 6) return "Password must be at least 6 characters";
+  const users = getUsers();
+  if (users.find(u => u.email === email)) return "Email already registered. Please login.";
+  users.push({ name: name.trim(), email: email, passwordHash: hashPwd(password) });
+  saveUsers(users);
+  return null;
+}
+function loginUser(email, password) {
+  const users = getUsers();
+  const user = users.find(u => u.email === email);
+  if (!user) return "User not found. Please register first.";
+  if (user.passwordHash !== hashPwd(password)) return "Incorrect password.";
+  currentUser = { email: user.email, name: user.name };
+  return null;
+}
+function resetPassword(email, newPassword) {
+  if (!validateEmail(email)) return "Invalid email format.";
+  if (!newPassword || newPassword.length < 6) return "New password min 6 characters.";
+  const users = getUsers();
+  const idx = users.findIndex(u => u.email === email);
+  if (idx === -1) return "No account found with that email.";
+  users[idx].passwordHash = hashPwd(newPassword);
+  saveUsers(users);
+  return null;
+}
+
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function submitAnswer(selectedIdx) {
+  if (!quizActive || answerLocked) return;
+  const q = currentQuizQuestions[currentQIndex];
+  const isCorrect = (selectedIdx === q.correctIndex);
+  if (isCorrect) score++;
+
+  const feedbackDiv = document.getElementById("feedbackArea");
+  const correctAnswerText = q.options[q.correctIndex];
+  const userChoiceText = q.options[selectedIdx];
+
+  let feedbackHtml = '';
+  if (isCorrect) {
+    feedbackHtml = `<strong>Correct!</strong><br>`;
+    feedbackHtml += `Your answer: ${userChoiceText}<br>`;
+    feedbackHtml += `<strong>Explanation:</strong> ${q.explanation}<br>`;
+    feedbackHtml += `<span style="font-size:0.75rem;">${q.subject} | ${q.year}</span>`;
+    feedbackDiv.className = "feedback-box feedback-correct";
+  } else {
+    feedbackHtml = `<strong>Incorrect</strong><br>`;
+    feedbackHtml += `Your answer: ${userChoiceText}<br>`;
+    feedbackHtml += `<strong>Correct Answer:</strong> ${correctAnswerText}<br>`;
+    feedbackHtml += `<strong>Reason:</strong> ${q.explanation}<br>`;
+    feedbackHtml += `<span style="font-size:0.75rem;">Subject: ${q.subject} | ${q.year}</span>`;
+    feedbackDiv.className = "feedback-box feedback-wrong";
+  }
+  feedbackDiv.innerHTML = feedbackHtml;
+  feedbackDiv.classList.remove("hide");
+
+  answerLocked = true;
+  stopTimer();
+  document.querySelectorAll(".option").forEach(opt => {
+    opt.style.pointerEvents = "none";
+    opt.classList.add("disabled-option");
+  });
+}
+
+function handleTimeout() {
+  if (!quizActive || answerLocked) return;
+  const q = currentQuizQuestions[currentQIndex];
+  const correctAnswerText = q.options[q.correctIndex];
+  const feedbackDiv = document.getElementById("feedbackArea");
+  feedbackDiv.className = "feedback-box feedback-wrong";
+  feedbackDiv.innerHTML = `<strong>Time's up!</strong><br>
+    No answer selected.<br>
+    <strong>Correct Answer:</strong> ${correctAnswerText}<br>
+    <strong>Explanation:</strong> ${q.explanation}<br>
+    <span style="font-size:0.75rem;">${q.subject} | ${q.year}</span>`;
+  feedbackDiv.classList.remove("hide");
+  answerLocked = true;
+  stopTimer();
+  document.querySelectorAll(".option").forEach(opt => {
+    opt.style.pointerEvents = "none";
+    opt.classList.add("disabled-option");
+  });
+}
+
+function moveToNextQuestion() {
+  if (!quizActive) return;
+  if (!answerLocked) {
+    if (selectedOptionIndex === null) {
+      alert("Please select an answer or wait for timer to expire.");
+      return;
+    } else {
+      submitAnswer(selectedOptionIndex);
+      return;
+    }
+  }
+  answerLocked = false;
+  document.getElementById("feedbackArea").classList.add("hide");
+  currentQIndex++;
+  if (currentQIndex < currentQuizQuestions.length) {
+    renderCurrentQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function renderCurrentQuestion() {
+  if (!quizActive || currentQIndex >= currentQuizQuestions.length) {
+    finishQuiz();
+    return;
+  }
+  const q = currentQuizQuestions[currentQIndex];
+  document.getElementById("questionMeta").innerHTML = `${q.subject} · ${q.year}`;
+  document.getElementById("questionText").innerHTML = q.text;
+  const optsDiv = document.getElementById("optionsContainer");
+  optsDiv.innerHTML = "";
+  selectedOptionIndex = null;
+  answerLocked = false;
+  document.getElementById("feedbackArea").classList.add("hide");
+
+  q.options.forEach((opt, idx) => {
+    const optDiv = document.createElement("div");
+    optDiv.className = "option";
+    optDiv.innerText = `${String.fromCharCode(65 + idx)}. ${opt}`;
+    optDiv.dataset.idx = idx;
+    optDiv.addEventListener("click", () => {
+      if (!quizActive || answerLocked) return;
+      document.querySelectorAll(".option").forEach(el => el.classList.remove("selected"));
+      optDiv.classList.add("selected");
+      selectedOptionIndex = idx;
+    });
+    optsDiv.appendChild(optDiv);
+  });
+
+  stopTimer();
+  startTimerForCurrent();
+}
+
+function startTimerForCurrent() {
+  const timerSpan = document.getElementById("timerSeconds");
+  let timeLeft = 15;
+  timerSpan.innerText = timeLeft;
+  timerInterval = setInterval(() => {
+    if (!quizActive || answerLocked) return;
+    if (timeLeft <= 1) {
+      stopTimer();
+      handleTimeout();
+    } else {
+      timeLeft--;
+      timerSpan.innerText = timeLeft;
+    }
+  }, 1000);
+}
+
+function finishQuiz() {
+  quizActive = false;
+  stopTimer();
+  document.getElementById("quizContent").classList.add("hide");
+  document.getElementById("quizResult").classList.remove("hide");
+  const total = currentQuizQuestions.length;
+  const percent = Math.round((score / total) * 100);
+  document.getElementById("scoreMessage").innerHTML = `Score: ${score} / ${total} (${percent}%)<br>Keep practicing UPSC PYQs!`;
+}
+
+function initNewQuiz() {
+  if (!currentUser) return false;
+  currentQuizQuestions = getRandomQuestions(MASTER_QUESTIONS, 10);
+  if (currentQuizQuestions.length === 0) return false;
+  currentQIndex = 0;
+  score = 0;
+  selectedOptionIndex = null;
+  quizActive = true;
+  answerLocked = false;
+  document.getElementById("quizContent").classList.remove("hide");
+  document.getElementById("quizResult").classList.add("hide");
+  renderCurrentQuestion();
+  return true;
+}
+
+function logoutAndReset() {
+  currentUser = null;
+  quizActive = false;
+  stopTimer();
+  showPanel("login");
+  clearAllErrors();
+  document.getElementById("quizContent").classList.remove("hide");
+  document.getElementById("quizResult").classList.add("hide");
+}
+
+const panels = {
+  login: document.getElementById("loginPanel"),
+  register: document.getElementById("registerPanel"),
+  forgot: document.getElementById("forgotPanel"),
+  quiz: document.getElementById("quizPanel")
+};
+
+function showPanel(panelId) {
+  Object.keys(panels).forEach(key => panels[key].classList.remove("active-panel"));
+  panels[panelId].classList.add("active-panel");
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  if (panelId === "login") { tabBtns[0].classList.add("active"); tabBtns[1].classList.remove("active"); }
+  else if (panelId === "register") { tabBtns[1].classList.add("active"); tabBtns[0].classList.remove("active"); }
+  else tabBtns.forEach(btn => btn.classList.remove("active"));
+  if (panelId === "quiz" && currentUser) initNewQuiz();
+}
+
+function clearAllErrors() {
+  document.querySelectorAll(".error-msg").forEach(el => el.innerText = "");
+}
+
+document.getElementById("loginForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  clearAllErrors();
+  const email = document.getElementById("loginEmail").value.trim();
+  const pwd = document.getElementById("loginPassword").value;
+  let hasErr = false;
+  if (!email) { document.getElementById("loginEmailError").innerText = "Email required"; hasErr = true; }
+  if (!pwd) { document.getElementById("loginPassError").innerText = "Password required"; hasErr = true; }
+  if (hasErr) return;
+  const err = loginUser(email, pwd);
+  if (err) { document.getElementById("loginPassError").innerText = err; }
+  else { showPanel("quiz"); }
+});
+
+document.getElementById("registerForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  clearAllErrors();
+  const name = document.getElementById("regName").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const pwd = document.getElementById("regPassword").value;
+  const err = registerUser(name, email, pwd);
+  if (err) {
+    if (err.includes("Name")) document.getElementById("regNameError").innerText = err;
+    else if (err.includes("Email")) document.getElementById("regEmailError").innerText = err;
+    else document.getElementById("regPassError").innerText = err;
+  } else {
+    loginUser(email, pwd);
+    showPanel("quiz");
+  }
+});
+
+document.getElementById("showForgotBtn").addEventListener("click", () => showPanel("forgot"));
+document.getElementById("backToLoginFromForgot").addEventListener("click", () => showPanel("login"));
+
+document.getElementById("forgotForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  clearAllErrors();
+  const email = document.getElementById("resetEmail").value.trim();
+  const newPass = document.getElementById("newPassword").value;
+  const err = resetPassword(email, newPass);
+  if (err) document.getElementById("resetEmailError").innerText = err;
+  else { alert("Password updated successfully! Please login with new credentials."); showPanel("login"); }
+});
+
+document.getElementById("nextQuestionBtn").addEventListener("click", () => { if (quizActive) moveToNextQuestion(); });
+document.getElementById("restartQuizBtn").addEventListener("click", () => { if (currentUser) initNewQuiz(); else logoutAndReset(); });
+document.getElementById("logoutFromQuiz").addEventListener("click", () => logoutAndReset());
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", (e) => {
+    const tab = e.target.dataset.tab;
+    if (tab === "login") showPanel("login");
+    else if (tab === "register") showPanel("register");
+  });
+});
+
+showPanel("login");
+</script>
+</body>
+</html>
